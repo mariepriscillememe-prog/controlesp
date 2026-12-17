@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contrôle LED ESP32</title>
+  <!-- Importation de la bibliothèque MQTT.js -->
+  <script src="https://unpkg.com"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background: #f4f4f9; }
+    button { padding: 20px 40px; font-size: 20px; margin: 15px; border: none; border-radius: 10px; color: white; cursor: pointer; width: 80%; max-width: 300px; }
+    .on { background-color: #28a745; }
+    .off { background-color: #dc3545; }
+    #statut { font-weight: bold; color: #555; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <h2>Contrôle LED à distance</h2>
+  <p id="statut">Connexion au serveur...</p>
+
+  <button class="on" onclick="envoyerCommande('ON')">ALLUMER (ON)</button><br>
+  <button class="off" onclick="envoyerCommande('OFF')">ÉTEINDRE (OFF)</button>
+
+  <script>
+    // Doit être identique au topic de l'ESP32
+    const topic = "commande_led/esp32/led_unique_99";
+
+    // Connexion via WebSocket sécurisé (wss) au broker HiveMQ
+    const client = mqtt.connect("wss://test.mosquitto.org:8081");
+
+    client.on("connect", function () {
+      document.getElementById("statut").innerText = "Connecté au Broker MQTT !";
+      document.getElementById("statut").style.color = "green";
+    });
+
+    client.on("error", function (err) {
+      document.getElementById("statut").innerText = "Erreur de connexion";
+      document.getElementById("statut").style.color = "red";
+    });
+
+    function envoyerCommande(etat) {
+      client.publish(topic, etat);
+      console.log("Envoyé : " + etat);
+    }
+  </script>
+
+</body>
+</html>
