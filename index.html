@@ -4,8 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contrôle LED ESP32</title>
-  <!-- Importation de la bibliothèque MQTT.js -->
-  <script src="https://unpkg.com"></script>
+  <script>
+    const s = document.createElement('script');
+    s.src = "https://" + "https://unpkg.com";
+    s.onload = initMQTT;
+    document.head.appendChild(s);
+
+    let client;
+    const topic = "monprojet/esp32/led_unique_99";
+
+    function initMQTT() {
+      // Mettez "wss://" + "broker.emqx.io:8084/mqtt" si vous utilisez EMQX sur votre ESP32
+      client = mqtt.connect("wss://" + "test.mosquitto.org:8081");
+
+      client.on("connect", function () {
+        document.getElementById("statut").innerText = "Connecté au Broker MQTT !";
+        document.getElementById("statut").style.color = "green";
+      });
+
+      client.on("error", function () {
+        document.getElementById("statut").innerText = "Erreur de connexion";
+        document.getElementById("statut").style.color = "red";
+      });
+    }
+
+    function envoyerCommande(etat) {
+      if (client) {
+        client.publish(topic, etat);
+      }
+    }
+  </script>
   <style>
     body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background: #f4f4f9; }
     button { padding: 20px 40px; font-size: 20px; margin: 15px; border: none; border-radius: 10px; color: white; cursor: pointer; width: 80%; max-width: 300px; }
@@ -21,29 +49,6 @@
 
   <button class="on" onclick="envoyerCommande('ON')">ALLUMER (ON)</button><br>
   <button class="off" onclick="envoyerCommande('OFF')">ÉTEINDRE (OFF)</button>
-
-  <script>
-    // Doit être identique au topic de l'ESP32
-    const topic = "commande_led/esp32/led_unique_99";
-
-    // Connexion via WebSocket sécurisé (wss) au broker HiveMQ
-    const client = mqtt.connect("wss://test.mosquitto.org:8081");
-
-    client.on("connect", function () {
-      document.getElementById("statut").innerText = "Connecté au Broker MQTT !";
-      document.getElementById("statut").style.color = "green";
-    });
-
-    client.on("error", function (err) {
-      document.getElementById("statut").innerText = "Erreur de connexion";
-      document.getElementById("statut").style.color = "red";
-    });
-
-    function envoyerCommande(etat) {
-      client.publish(topic, etat);
-      console.log("Envoyé : " + etat);
-    }
-  </script>
 
 </body>
 </html>
